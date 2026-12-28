@@ -1,0 +1,12 @@
+// Renders the first minute and the fight of every tune and measures it: level, clipping, balance, beat
+const { serve, open } = require('./shots.cjs')
+;(async () => { const srv = await serve(), b = await open(); await Promise.all([0, 1, 2, 3, 4].map(async ti => { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.route('**/src/main.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); await p.goto(`http://localhost:${srv.address().port}/`)
+  console.log(await p.evaluate(async ti => {
+    const S = await import('/src/songs.js'), C = await import('/src/chart.js'), tw = S.TOWERS[ti], parts = S.plan(tw), c = C.chart(tw, ti, parts), { events, tempo } = S.compose(tw, parts, c.notes), res = [tw.key]
+    for (const [name, from] of [['start', 0], ['fight', parts.at(-3).b]]) {
+      const ctx = new OfflineAudioContext(1, 44100 * 34, 44100); window.AudioContext = function () { return ctx }; const A = await import('/src/audio.js?' + name + ti); ctx.resume = () => { }; A.wake(); const t0 = performance.now(); await A.prepare(events); const prep = performance.now() - t0; const pl = new A.Player(events); pl.start(tempo.at(from), .1, tempo.len(from) * .75); pl.pump(34); const d = (await ctx.startRendering()).getChannelData(0); let pk = 0, sq = 0, cl = 0; for (const v of d) { const a = Math.abs(v); pk = Math.max(pk, a); sq += v * v; if (a > .999) cl++ }
+      const band = (lo, hi) => { let a = 0, b = 0, e = 0; const k1 = Math.exp(-6.283 * lo / 44100), k2 = 1 - Math.exp(-6.283 * hi / 44100); let x0 = 0; for (let i = 44100 * 10; i < 44100 * 26; i++) { a = k1 * (a + d[i] - x0); x0 = d[i]; b += (a - b) * k2; e += b * b } return e }; const bs = [band(20, 150), band(150, 900), band(900, 4000), band(4000, 15000)], tot = bs.reduce((a, b) => a + b)
+      // onset strength on beats against off beats
+      let on = 0, off = 0; for (let k = 16; k < 40; k++) { const en = t => { const i = Math.round((t + .1) * 44100); let e = 0, f = 0; for (let j = 0; j < 900; j++) { e += d[i + j] ** 2; f += d[i - 900 + j] ** 2 } return Math.max(0, e - f) }; on += en(tempo.at(from + k) - tempo.at(from)); off += en(tempo.at(from + k + .37) - tempo.at(from)) }
+      res.push(`${name}: peak ${pk.toFixed(2)} rms ${(20 * Math.log10(Math.sqrt(sq / d.length))).toFixed(1)}dB over ${cl} low/mid/high/air ${bs.map(v => Math.round(v / tot * 100)).join('/')} beat ${(on / (off + 1e-6)).toFixed(0)}x prep ${prep.toFixed(0)}ms`)
+    } return res.join('\n  ') }, ti)); await p.close() })); await b.close(); srv.close() })()

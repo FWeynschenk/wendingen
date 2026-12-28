@@ -1,0 +1,12 @@
+{
+  "name": "wendingen",
+  "version": "1.0.0",
+  "description": "A rhythm game inside turning towers",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx serve . --listen 3014",
+    "test": "node tools/check.mjs && node tools/bot.mjs && node tools/tune.mjs"
+  }
+}

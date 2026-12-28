@@ -1,0 +1,39 @@
+# Wendingen
+
+A rhythm game for a phone held sideways. You stand on a platform inside a turning tower. Enemies step out of its doors on the beat: turn to face them with one thumb, strike with the other, and climb.
+
+*Wendingen* ("turnings") was the magazine of the Amsterdam School, the brick expressionists of the 1910s and 20s. Each tower is drawn in one outspoken style of architecture and one print technique:
+
+| Tower | Style | Print | Music | Brings |
+| --- | --- | --- | --- | --- |
+| The Ship | Amsterdam School | Woodcut | Street organ | Mason, twins, iron owl |
+| The Black Madonna | Czech Cubism | Reed pen | Cimbalom | Bellringer |
+| The Drowned Cloister | Manueline | Copper engraving | Fado guitar | Skipper |
+| The Glass Chain | Alpine crystal | Oil pastel | Glass and synths | Ring wall |
+| The Serpent Roof | Hungarian Secession | Embroidery | A csárdás that speeds up | Everything |
+
+## Play
+
+`npm start`, then open http://localhost:3014. No build step.
+
+- **Phone:** left thumb on the dial turns, right thumb strikes. The page lies on its side by itself when rotation is locked.
+- **Keyboard:** arrows or WASD to turn (two together for a diagonal), space to strike, Esc to pause.
+- **Mouse:** point to turn, click to strike.
+
+## How it works
+
+- `src/songs.js`: the five tunes as scale degrees, and how a climb is laid out in storeys.
+- `src/chart.js`: decides who comes from which door. Same seed, same climb.
+- `src/run.js`: the rules and the timing windows, without a screen. Also a bot.
+- `src/audio.js`: draws every instrument into buffers before a song starts, then only plays them back.
+- `src/gfx.js`, `src/stage.js`: the renderer. One instanced draw for the walls and one batch for the rest.
+- `src/main.js`: clock, input and screens.
+
+Everything on screen is printed ahead of time, which is what keeps it fast. The printing press is in `tools/print` (three.js, only used there):
+
+```
+node tools/plates.cjs plates        # walls, floors, and every figure from 16 sides
+python3 tools/pack.py plates       # packs them into assets/
+```
+
+`npm test` checks that every chart is fair, that a perfect player always reaches the top, and that the instruments are in tune. `tools/shots.cjs`, `ui.cjs`, `touch.cjs` and `listen.cjs` need Playwright.

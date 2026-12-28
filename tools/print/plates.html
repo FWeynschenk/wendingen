@@ -1,0 +1,33 @@
+<!doctype html><canvas id=c></canvas><script type=module>
+// Cuts the plates for one tower: wall, floor, figures. Each plate is a png data url.
+import { T, Bag, N, R, RW, W, P, poly, box } from './kit.js'
+import { Press, G, ink, figure } from './ink.js'
+import { STYLES } from './world.js'
+const c = document.getElementById('c'), press = new Press(c), u = press.u
+export const WS = 1.5, PITCH = Math.PI * 30 / 180, VIEW = Math.PI * 38 / 180
+const ortho = (w, h, pitch, y, px, unit) => { // w by h world units, looking down by pitch at height y
+  const cam = new T.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, 60), d = 20; cam.position.set(0, y + Math.sin(pitch) * d, Math.cos(pitch) * d); cam.up.set(0, pitch > 1.5 ? 0 : 1, pitch > 1.5 ? -1 : 0); cam.lookAt(0, y, 0); cam.updateMatrixWorld()
+  press.cam = Object.assign(cam, { fov: 1, aspect: 1 }); G.zoff.value = d - 15; press.size(Math.round(w * px), Math.round(h * px), 1); u.u1.value = px / unit; return cam }
+const clear = o => ({ ...o, print: o.print })
+let S, scene
+window.open_ = key => { S = STYLES[key](); scene = new T.Scene(); return { lane: S.look.lane, paper: S.look.paper, black: S.look.black, rim: '#' + S.rim.uniforms.col.value.toArray().map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('') } }
+window.wall = (px, depth) => {
+  scene.clear(); const unit = S.storey(), k = WS
+  for (const i of [-1, 0, 1]) { const piv = new T.Group(), g = new T.Group(); piv.rotation.y = -i * Math.PI * 2 / N; g.position.z = -RW * k; g.scale.setScalar(k); piv.add(g); const o = new T.Group(); o.position.z = RW * k; o.add(piv); for (let j = -2; j < 3; j++) { const q = unit.clone(); q.position.y = j * P; g.add(q) } scene.add(o) }
+  const w = W * k, h = P * k * Math.cos(PITCH); ortho(w, h, PITCH, P * k / 2, px, 46); u.card.value = 1; u.mask.value = 0
+  press.sun.left = -12; press.sun.right = 12; press.sun.top = 12; press.sun.bottom = -12; press.sun.updateProjectionMatrix()
+  const L = S.look.light; press.draw(scene, { ...S.look, light: [L[0] * .8, L[1], L[2] + .15], print: depth ? 'depth' : S.look.print }); return c.toDataURL('image/png') }
+window.floor_ = px => {
+  scene.clear(); const F = document.createElement('canvas'), n = 1536; F.width = F.height = n; S.floor(F.getContext('2d'), n)
+  const map = new T.CanvasTexture(F); map.anisotropy = 16; map.repeat.set(.5 / R, .5 / R); map.offset.set(.5, .5)
+  const oct = r => [...Array(N)].map((_, i) => { const a = (i + .5) / N * 2 * Math.PI; return [Math.cos(a) * r, Math.sin(a) * r] })
+  const m = new T.Mesh(new T.ShapeGeometry(poly(oct(R / Math.cos(Math.PI / N)))), ink({ c: '#fff', map, floor: 1, fig: 1 })); m.rotation.x = -Math.PI / 2; m.position.y = .02; scene.add(m)
+  // a gangway to every door
+  const b = new Bag(), L = RW * WS + .3; for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, d = (R + L) / 2, len = L - R + .3; for (const [w, y, mt] of [[1.5, -.1, S.rim], [1.1, -.06, S.gang || S.rim]]) b.add(mt, box(w, .1, len), Math.sin(a) * d, y, -Math.cos(a) * d, 0, -a) } scene.add(figure(b.build()))
+  const w = 2 * (L + .1); ortho(w, w, Math.PI / 2, 0, px, 50); u.card.value = 1; u.mask.value = 1; const lane = G.lane.value.clone()
+  m.material.uniforms.face.value = 0; press.draw(scene, { ...S.look, light: [-.3, .95, .2] }); return c.toDataURL('image/png') }
+window.fig = (k, arg, angles, size, y, px, unit = 50) => {
+  scene.clear(); const b = new Bag(); S.fig[k](b, arg); const m = figure(b.build()); scene.add(m); ortho(size, size, VIEW, y, px, unit); u.card.value = 1; u.mask.value = 1
+  press.sun.left = -4; press.sun.right = 4; press.sun.top = 5; press.sun.bottom = -4; press.sun.updateProjectionMatrix()
+  const out = []; for (let i = 0; i < angles; i++) { m.rotation.y = -i / angles * 2 * Math.PI; u.time.value = i; press.draw(scene, S.look); out.push(c.toDataURL('image/png')) } return out }
+window.ready = 1</script>
