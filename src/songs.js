@@ -6,27 +6,27 @@ const T = s => s.trim().split(/\s*\|\s*/), C = s => s.trim().split(/\s+/)
 
 export const TOWERS = [
   {
-    key: 'amsterdam', seed: 537, name: 'The Ship', style: 'Amsterdam School', intro: 4, print: 'Woodcut', music: 'Street organ and hammers', bpm: 118, root: 62, scale: MIN,
+    key: 'amsterdam', seed: 1405, name: 'The Ship', style: 'Amsterdam School', intro: 4, print: 'Woodcut', music: 'Street organ and hammers', bpm: 118, root: 62, scale: MIN,
     a: { ch: C('i i iv V i VI iv V'), mel: T(`1 . 1 3 5 - 3 5 | 1' - 7# 1' 5 - . . | 4 . 4 6 1' - 6 4 | 5 - 7# 2' 5 - . . | 1 . 1 3 5 - 3 5 | 6 - 1' 3' 1' - 6 . | 4 6 1' 6 5 4 3 2 | 1 - 5, - 1 - . .`) },
     b: { ch: C('III VII i V VI iv V i'), mel: T(`3' - - 2' 3' - 5 . | 2' - - 1' 2' - 7 . | 1' - 5 1' 3' - 1' . | 2' 1' 7# 6 5 - . . | 1' - 6 - 3' - 1' - | 6 - 4 - 1' - 6 - | 5 5 7# 7# 2' 2' 7# 5 | 1' - . 1' 1' - . .`) },
     lead: 'organ', chord: 'stab', low: 'bass', more: 'glock', call: 'tower', comp: '..x...x...x...x.', bass: 'r..r..r.r..rf.f.', dr: { kick: 'x...x...x...x...', snare: '....x.......x...', march: 'x.xxx.x.x.xxxxxx', open: '..x...x...x...x.' }
   }, {
-    key: 'cubism', seed: 336, name: 'The Black Madonna', style: 'Czech Cubism', print: 'Reed pen', music: 'Cimbalom and breaking angles', bpm: 124, root: 64, scale: PHR,
+    key: 'cubism', seed: 513, name: 'The Black Madonna', style: 'Czech Cubism', print: 'Reed pen', music: 'Cimbalom and breaking angles', bpm: 124, root: 64, scale: PHR,
     a: { ch: C('i II i II VI v II i'), mel: T(`1' . . 5 . . 1' . | 2' . . 1' . . 6 . | 1' . . 5 . . 3 . | 4 . 6 . 2' - . . | 3' . . 1' . . 6 . | 2' . . 7 . . 5 . | 2' 1' 6 4 2 4 6 2' | 1' - . 1' . 1' . .`) },
     b: { ch: C('VI VII i i iv VII II V'), mel: T(`1' - 6 3' - 1' 6 . | 2' - 7 4' - 2' 7 . | 5' - 3' 1' - 3' 5' . | 1' 5 3 5 1' - . . | 4' - 1' 6 - 1' 4' . | 2' - 7 4 - 7 2' . | 2' 2' . 6 6 . 4 4 | 5 - 7# - 2' - . .`) },
     lead: 'cimb', chord: 'reed', low: 'acid', more: 'pluck', call: 'reed', comp: 'x..x..x.x..x..x.', bass: 'r..r..r.r..r..f.', dr: { kick: 'x..x..x.x..x..x.', clap: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', block: '...x..x....x..x.' }
   }, {
-    key: 'manueline', seed: 520, name: 'The Drowned Cloister', style: 'Manueline', print: 'Copper engraving', music: 'Fado guitar under water', bpm: 116, root: 59, scale: MIN, swing: .1,
+    key: 'manueline', seed: 524, name: 'The Drowned Cloister', style: 'Manueline', print: 'Copper engraving', music: 'Fado guitar under water', bpm: 116, root: 59, scale: MIN, swing: .1,
     a: { ch: C('i VII VI V i iv V i'), mel: T(`5 - 1' - 3' - 2' 1' | 2' - 7 - 2' - 4' - | 3' - 1' - 6 - 1' 3' | 2' - 1' 7# 5 - . . | 3' - 1' - 5' - 4' 3' | 4' - 1' - 6 - 1' - | 7# 2' 4' 2' 7# 5 4 2 | 1' - 5 - 1 - . .`) },
     b: { ch: C('VI III VII i VI iv V V'), mel: T(`3' - - - 1' - 3' 4' | 5' - - - 3' - 5 - | 4' - 2' - 7 - 2' 4' | 3' - 1' - 5 - . . | 6 - 1' - 3' - 6' - | 4' - 6 - 1' - 4' - | 5' - 4' - 2' - 7# - | 2' 1' 7# 2' 5 - . .`) },
     lead: 'guitar', chord: 'pluck', low: 'tuba', more: 'choir', call: 'tower', comp: 'x...x.x...x.x...', bass: 'r.....r.f.....r.', dr: { kick: 'x.....x.x.......', tom: '..........x...x.', clap: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', low: '...x..x....x..x.' }
   }, {
-    key: 'glass', seed: 751, name: 'The Glass Chain', style: 'Alpine crystal', print: 'Oil pastel', music: 'Glass and night machines', bpm: 132, root: 57, scale: DOR,
+    key: 'glass', seed: 1402, name: 'The Glass Chain', style: 'Alpine crystal', print: 'Oil pastel', music: 'Glass and night machines', bpm: 132, root: 57, scale: DOR,
     a: { ch: C('i i VI VII i i IV VII'), mel: T(`5 . 1' . 3' . 5 1' | . 3' . 1' 5' - . . | 5 . 1' . 3' . 6 1' | . 4' . 2' 7 - . . | 5 . 1' . 3' . 5 1' | . 5' . 3' 1' - . . | 4' . 1' . 6 . 4' 6 | 7 . 2' . 4' - . .`) },
     b: { ch: C('VI VII i i VI VII III VII'), mel: T(`3' - - 1' - - 6 - | 4' - - 2' - - 7 - | 5' - - 3' - - 1' - | 5' - 3' - 1' - . . | 3' 1' 6 3' 1' 6 3' 1' | 4' 2' 7 4' 2' 7 4' 2' | 5' 3' 7 5' 3' 7 5' 3' | 4' - 2' - 7 - . .`) },
     lead: 'glass', chord: 'pad', low: 'acid', more: 'lead', call: 'glass', comp: 'x...............', bass: 'r.rrr.rrr.rfr.fo', dr: { kick: 'x...x...x...x...', clap: '....x.......x...', open: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx' }
   }, {
-    key: 'secession', seed: 51, name: 'The Serpent Roof', style: 'Hungarian Secession', print: 'Silk embroidery', music: 'A csárdás that will not slow down', bpm: 122, root: 57, scale: HUN, rush: 1.06,
+    key: 'secession', seed: 457, name: 'The Serpent Roof', style: 'Hungarian Secession', print: 'Silk embroidery', music: 'A csárdás that will not slow down', bpm: 122, root: 57, scale: HUN, rush: 1.06,
     a: { ch: C('i i iv V i VI V i'), mel: T(`1' 1' 7 1' 3' - 2' 1' | 5 5 4 5 1' - . . | 3' 3' 2' 1' 6 - 1' . | 7 7 6 5 2' - . . | 1' 1' 7 1' 3' - 5' - | 6 1' 3' 1' 6 - . . | 5' 4' 3' 2' 1' 7 6 5 | 1' . 1' . 1' - . .`) },
     b: { ch: C('i V i V VI i V i'), mel: T(`5' - - 4' 3' - 1' - | 2' - - 1' 7 - 5 - | 1' - 3' - 5' - 4' 3' | 2' 3' 2' 7 5 - . . | 3' 1' 6 1' 3' 1' 6 1' | 5' 3' 1' 3' 5' 3' 1' 3' | 4' 3' 2' 7 5 7 2' 4' | 3' . 2' . 1' - . .`) },
     lead: 'fiddle', chord: 'cimb', low: 'tuba', more: 'cimb', call: 'cimb', comp: '..x...x...x...x.', bass: 'r...f...r...f...', dr: { kick: 'x...x...x...x...', snare: '..x...x...x...x.', clap: '....x.......x...', march: 'x.x.x.xxx.x.xxxx' }
@@ -52,10 +52,12 @@ export const slope = (ti, storey, within = 0, endless = false) => Math.min(1, en
 export function plan(tw, { endless, hard } = {}) {
   const parts = [], ti = TOWERS.indexOf(tw), pace = s => hard ? 1.12 : .86 + .14 * slope(ti, s); let b = 0; const base = tw.bpm
   const add = (kind, bars, storey, x = {}) => { parts.push({ kind, bars, b, storey, bpm: x.bpm || base, ...x }); b += bars * 4 }
-  if (!endless) { for (let s = 0; s < 4; s++) { const bpm = base * pace(s) * (hard ? tw.rush || 1 : tw.rush ? 1.035 : 1) ** s; add('rise', s ? 2 : tw.intro || 2, s, { bpm, boss: s === 3 }); add(s === 3 ? 'boss' : 'play', 16, s, { bpm }) } add('end', 2, 4, { bpm: parts[parts.length - 1].bpm }) }
+  if (!endless) { for (let s = 0; s < 4; s++) { const bpm = base * pace(s) * (hard ? tw.rush || 1 : tw.rush ? 1.035 : 1) ** s; add('rise', !s ? tw.intro || 3 : ti === 0 || s === 3 ? 3 : 2, s, { bpm, boss: s === 3 }); add(s === 3 ? 'boss' : 'play', 16, s, { bpm }) } add('end', 2, 4, { bpm: parts[parts.length - 1].bpm }) }
   else for (let s = 0; s < 30; s++) { const bpm = tw.bpm * Math.min(1.5, .88 + s * .03); add('rise', s ? 1 : 2, s, { bpm }); add(s % 4 === 3 ? 'boss' : 'play', 8, s, { bpm }) }
   return parts
 }
+// how long before a storey starts the bridges are out, so the first enemy has something to walk on
+export const ready = p => p.bars > 1 ? 4.3 : 2
 export const tempoOf = parts => new Tempo(parts.map(p => ({ b: p.b, bpm: p.bpm })))
 
 export function compose(tw, parts, notes) {

@@ -57,7 +57,7 @@ export class Stage {
     this.shake *= Math.exp(-dt * 9); this.flash *= Math.exp(-dt * 11); this.boss += ((S.boss || 0) - this.boss) * Math.min(1, dt * 3.5)
     const target = run.face * Math.PI / 4; let d = (target - this.aim) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; this.aim += d * Math.min(1, dt * 26)
     const dead = this.fell != null ? cl((t - this.fell) / 1.4) : 0, sx = this.shake * .16 * Math.sin(t * 61), sy = this.shake * .13 * Math.sin(t * 47), wide = cl((g.asp - 1.3) / .8)
-    g.camera(sx + Math.sin(b * Math.PI / 8) * .25, 11.4 + sy - kick * .06 + dead * 3, 12.9 - kick * .1, sx, .25 + sy - dead * 1 + this.boss * .75, -.35, (.63 - .015 * wide - kick * .004), Math.sin(b * Math.PI / 16) * .012 + this.shake * .012 * Math.sin(t * 39))
+    g.camera(sx, 11.4 + sy - kick * .06 + dead * 3, 12.9 - kick * .1, sx, .25 + sy - dead * 1 + this.boss * .75, -.35, (.63 - .015 * wide - kick * .004), this.shake * .012 * Math.sin(t * 39))
     g.begin(); g.walls(S.turn, S.climb, .3 + kick * .25, this.flash > .55 ? .85 : 0)
     // the master looks over the far side
     if (this.boss > .02) { const open = S.call, hit = Math.max(0, 1 - (t - this.bossHit) / .18); g.sprite('boss', open ? pl.boss.bossopen_0 : pl.boss.boss_0, Math.sin(b * Math.PI / 4) * .25, -8 + out(this.boss) * 7.1 + kick * .16 - (S.bossDown || 0) * 9, -5.6, { s: 1.42 + kick * .03, ppu: BPPU, f: hit * .8, rot: Math.sin(b * Math.PI / 2) * .02 + hit * .06 }) }
@@ -86,13 +86,13 @@ export class Stage {
       if (n.type === 'ring') { this.ring(n, left, L, t); continue }
       if (n.type === 'fist') { const up = left > 0 ? cl((4 - left) * 2.4) : 1, fall = cl(1 - left / .28), [x, , z] = this.at(n.lane, HIT + .25), y = 3.1 * out(up) * (1 - fall * fall) + (1 - out(up)) * 7 + (left > .4 ? Math.abs(Math.sin(b * Math.PI)) * .12 : 0), glow = left < 1.02 && left > .3 ? .28 * kick : 0; blob(x, z, .5 + .3 * fall, .35 + .4 * fall); this.mark(n, left, t); L.push([z, () => g.sprite('boss', pl.boss.fist_0, x, y, z, { ppu: BPPU, s: .95, f: glow })]); continue }
       const k = Math.ceil(left - 1e-4), fr = left - (k - 1), hop = 1 - cl(fr / .42); let pos = left > 0 ? k - ease(hop) : Math.max(-.45, left * 1.4), y = left > 0 && hop > 0 && hop < 1 ? Math.sin(hop * Math.PI) * .42 : 0, lane = n.lane
-      let key = n.type, r = reach(pos); if (pos < 0) r = HIT + pos * 1.6
+      let key = n.type, r = reach(pos), lean = 0; if (pos < 0) r = HIT + pos * 1.6
       if (n.type === 'twins' && n.s === 1) { key = 'twin'; const l2 = (n.t2 - t) / beatLen; r = HIT + (l2 > 0 ? Math.sin(cl(l2 * 2) * Math.PI) * .5 : l2 * 2); y = Math.sin(cl(l2 * 2) * Math.PI) * .5 }
-      if (n.type === 'skip') { key = n.dir > 0 ? 'piks' : 'skip'; if (left > 1) lane = n.from; else { const q = ease(cl((1 - left) / .45)); lane = n.from + n.dir * q; y = Math.sin(q * Math.PI) * 1.1; r = reach(1) + (reach(Math.max(0, pos)) - reach(1)) * (left < .45 ? 1 : 0) + (pos < 0 ? pos * 1.6 : 0) } if (left > 1 && left < 2.2) this.arrow(n, C) }
+      if (n.type === 'skip') { key = n.dir > 0 ? 'piks' : 'skip'; if (left > 1) { lane = n.from + n.dir * .2 * Math.sin(hop * Math.PI); lean = n.dir * (.1 + .1 * Math.sin(hop * Math.PI)) * Math.cos(n.from * Math.PI / 4); const at = reach(k), now = left < 2.05; L.push([this.at(n.from, at)[2] + .01, () => this.arrow(n, at, now, kick)]) } else { const q = ease(cl((1 - left) / .45)); lane = n.from + n.dir * q; y = Math.sin(q * Math.PI) * 1.1; r = reach(1) + (reach(Math.max(0, pos)) - reach(1)) * (left < .45 ? 1 : 0) + (pos < 0 ? pos * 1.6 : 0) } }
       if (n.type === 'owl') { y = .55 + Math.sin(b * Math.PI * 2) * .1; if (left < .1) r = HIT - (1 - cl(left * 10 + 0, 0, 1)) * .3 }
       if (n.type === 'bell' && n.s === 1) { r = HIT; y = 0; this.count(n, t, beatLen) } else if (n.type !== 'owl') this.mark(n, left, t)
       const [x, , z] = this.at(lane, r), m = pl.foes[`${key}_${this.flat(key, lane)}`], sq = left > 0 && fr > .8 ? 1 - (fr - .8) * .6 : 1, warn = left < .9 && left > .45 ? .22 * (1 - Math.abs(left - .67) / .23) : 0
-      blob(x, z, .62 - y * .12); L.push([z, () => g.sprite('foes', m, x, y, z, { s: 1.02 * (left > 3.6 ? cl((4.05 - left) / .4, .4) : 1), sx: 2 - sq, f: warn, rot: n.s === 1 && n.type === 'bell' ? Math.sin(t * 34) * .05 : 0 })])
+      blob(x, z, .62 - y * .12); L.push([z, () => g.sprite('foes', m, x, y, z, { s: 1.02 * (left > 3.6 ? cl((4.05 - left) / .4, .4) : 1), sx: 2 - sq, f: warn, rot: n.s === 1 && n.type === 'bell' ? Math.sin(t * 34) * .05 : -lean })])
     }
     // you
     const since = t - this.poseT; if (this.pose !== 'hold' && since > .17) this.pose = S.win ? 'win' : 'idle'; if (this.pose === 'hold' && !run.held && since > .05) this.pose = 'idle'
@@ -105,7 +105,11 @@ export class Stage {
   }
   // a bracket that closes on the strike line exactly on the beat
   mark(n, left, t) { if (left > 2 || left < -.3) return; const g = this.g, a = n.lane * Math.PI / 4 + this.turn, s = Math.sin(a), c = -Math.cos(a), px = Math.cos(a), pz = Math.sin(a), k = cl(left / 2), w = .78 + k * .5, col = left < .3 ? this.col.lane : rgba(this.pl.paper, 1 - k * .6), F = (r, x) => [s * r + px * x, .03, c * r + pz * x]; for (const e of [-1, 1]) { g.solid(F(HIT - .5 - k * .4, e * w), F(HIT - .5 - k * .4, e * (w + .1)), F(HIT + .5 + k * .4, e * (w + .1)), F(HIT + .5 + k * .4, e * w), col) } }
-  arrow(n, C) { const g = this.g, r = reach(1), a0 = n.from * Math.PI / 4 + this.turn, a1 = a0 + n.dir * Math.PI / 4, P = (a, q) => [Math.sin(a) * q, .03, -Math.cos(a) * q], am = a0 + (a1 - a0) * .68; g.solid(P(a0 + (a1 - a0) * .3, r - .09), P(a0 + (a1 - a0) * .3, r + .09), P(am, r + .09), P(am, r - .09), C.paper); g.tri(P(am, r - .36), P(am, r + .36), P(a1, r), C.paper) }
+// which door the skipper steps to: a small arrow all the way in, the whole step just before he takes it
+  arrow(n, r, now, kick) {
+    const g = this.g, C = this.col, a0 = n.from * Math.PI / 4 + this.turn, a1 = a0 + n.dir * Math.PI / 4, P = (f, q, y = .03) => { const a = a0 + (a1 - a0) * f; return [Math.sin(a) * q, y, -Math.cos(a) * q] }, end = now ? 1 : .2 + Math.min(.55, 2 / r), neck = end - (now ? .34 : .95 / r), w = now ? .13 + kick * .05 : .1, h = now ? .44 + kick * .1 : .34
+    for (const [e, col] of [[.17, C.ink], [.1, C.paper], [0, rgba(this.pl.ty.skip)]]) { const m = (neck + .12) / 2; g.solid(P(.12, r - w - e), P(.12, r + w + e), P(m, r + w + e), P(m, r - w - e), col); g.solid(P(m, r - w - e), P(m, r + w + e), P(neck, r + w + e), P(neck, r - w - e), col); g.tri(P(neck - e / r, r - h - e), P(neck - e / r, r + h + e), P(end + e / r, r), col) }
+  }
   count(n, t, len) { const g = this.g, k = cl((n.t2 - t) / (n.t2 - n.t)), [x, , z] = this.at(n.lane, HIT), s = 24, hot = (n.t2 - t) < len * .3; for (let i = 0; i < s * k; i++) { const a = i / s * TAU - Math.PI / 2, a1 = (i + .8) / s * TAU - Math.PI / 2, R = 1.05, q = .82; g.solid([x + Math.cos(a) * q, .03, z + Math.sin(a) * q], [x + Math.cos(a) * R, .03, z + Math.sin(a) * R], [x + Math.cos(a1) * R, .03, z + Math.sin(a1) * R], [x + Math.cos(a1) * q, .03, z + Math.sin(a1) * q], hot ? this.col.lane : this.col.paper) } }
   // a wall of brick closing in, with one doorway
   ring(n, left, L, t) {

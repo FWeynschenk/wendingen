@@ -1,6 +1,6 @@
 # Wendingen
 
-A rhythm game for a phone held sideways. You stand on a platform inside a turning tower. Enemies step out of its doors on the beat: turn to face them with one thumb, strike with the other, and climb.
+A rhythm game for a phone held sideways. You stand on a platform inside a tower with doors on every side. Enemies step out of its doors on the beat: turn to face them with one thumb, strike with the other, and climb.
 
 *Wendingen* ("turnings") was the magazine of the Amsterdam School, the brick expressionists of the 1910s and 20s. Each tower is drawn in one outspoken style of architecture and one print technique:
 

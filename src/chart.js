@@ -1,5 +1,5 @@
 // Decides who comes from which door, and when. Same seed, same climb.
-import { barNotes, slope } from './songs.js'
+import { barNotes, slope, ready } from './songs.js'
 export const LANES = 8
 export const rng = seed => { let s = (seed * 48271 + 11) % 2147483647 || 1; return () => (s = s * 48271 % 2147483647) / 2147483647 }
 const mod = a => ((a % 8) + 8) % 8, dist = (a, b) => { const d = mod(a - b); return Math.min(d, 8 - d) }
@@ -16,13 +16,12 @@ export const NEW = [['mason', 'twins', 'owl'], ['bell'], ['skip'], ['ring'], []]
 
 export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {}) {
   seed ??= hard || endless ? 1 : tw.seed // chosen so that every storey asks a little more than the last
-  const R = rng(seed * 97 + ti * 13 + (hard ? 5 : 0)), pick = a => a[Math.floor(R() * a.length)], notes = [], turns = [], doors = []
+  const R = rng(seed * 97 + ti * 13 + (hard ? 5 : 0)), pick = a => a[Math.floor(R() * a.length)], notes = [], doors = []
   let lane = 0, all = false
   for (const p of parts) {
     const s = p.storey
     if (p.kind === 'rise') {
-      all = endless ? s > 1 : ti > 1 || s > 1 || (ti === 1 && s > 0) || hard; if (!hard) all = endless ? s > 3 : ti > 1 || (ti === 1 && s > 1); if (!all) lane = lane & 6; doors.push({ b: p.b + p.bars * 4 - 2, all, boss: p.boss || (endless && s % 4 === 3) })
-      turns.push({ b: p.b + 1, by: pick([-2, 2, 1, -1].slice(0, all ? 4 : 2)), len: 1 }); continue
+      all = endless ? s > 1 : ti > 1 || s > 1 || (ti === 1 && s > 0) || hard; if (!hard) all = endless ? s > 3 : ti > 1 || (ti === 1 && s > 1); if (!all) lane = lane & 6; doors.push({ b: p.b + p.bars * 4 - ready(p), all, boss: p.boss || (endless && s % 4 === 3) }); continue
     }
     if (p.kind === 'end') continue
     const th = k => (p.bars === 8 ? (s % 2 ? tw.b : tw.a) : s === 1 ? (k < 8 ? tw.a : tw.b) : s === 2 ? (k < 8 ? tw.b : tw.a) : tw.a)
@@ -56,8 +55,8 @@ export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {
         if (type === 'bell') n.hold = 2
         notes.push(n); prev = b; prevType = type; if (type !== 'owl') lane = l
       }
-      // the tower turns in the breath at the end of a figure
-      if (k % 4 === 2 && k + 2 < p.bars && (hard ? s + ti > 0 : (at(k) > .15 && k % 8 === 6) || at(k) > .5)) { const e = p.b + (k + 2) * 4 - 1; while (notes.length && notes[notes.length - 1].b + (notes[notes.length - 1].hold || 0) > e - .6) notes.pop(); prev = notes.length ? notes[notes.length - 1].b : -9; prevType = notes.length ? notes[notes.length - 1].type : ''; const last = [...notes].reverse().find(n => n.type !== 'owl'); if (last) lane = last.lane; turns.push({ b: e, by: pick(all ? [-1, 1, -2, 2] : [-2, 2]), len: .7 }) }
+      // a breath at the end of a figure
+      if (k % 4 === 2 && k + 2 < p.bars && (hard ? s + ti > 0 : (at(k) > .15 && k % 8 === 6) || at(k) > .5)) { const e = p.b + (k + 2) * 4 - 1; while (notes.length && notes[notes.length - 1].b + (notes[notes.length - 1].hold || 0) > e - .6) notes.pop(); prev = notes.length ? notes[notes.length - 1].b : -9; prevType = notes.length ? notes[notes.length - 1].type : ''; const last = [...notes].reverse().find(n => n.type !== 'owl'); if (last) lane = last.lane }
     }
     function makeFigure(p, k) {
       const o = [], gentle = !endless && fresh.length && k < 4, move = pick(['stay', 'sweep', 'cross', 'zig', 'corner']), st = all ? 1 : 2, d = R() < .5 ? -1 : 1
@@ -88,5 +87,5 @@ export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {
     }
   }
   function mixFor(s) { const m = { mason: 3 }; if (s > 0) m.twins = 1.6; if (s > 2) m.owl = 1.5; if (s > 3) m.bell = 1; if (s > 5) m.skip = 1.6; if (s > 6) m.ring = 1.4; return m }
-  notes.sort((a, b) => a.b - b.b); return { notes, turns, doors }
+  notes.sort((a, b) => a.b - b.b); return { notes, doors }
 }
