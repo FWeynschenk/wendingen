@@ -64,7 +64,7 @@ function enter(b) { // from the foot of a storey
   saved = { score: run.score, n: { ...run.n }, best: run.best, err: [...run.err] }; run.face = lastFace & (climb.state(b + .1, {}).all ? 7 : 6); stage.reset(); stage.fell = null; mode = 'play'; hideCard(); aimId = null; A.leadOn(true); const at = climb.T.at(b); player.start(at, .1, climb.T.len(b) * .75); est = at - .1; keys.clear()
 }
 let shown = null, lastFace = 0, stuck = 0 // falls on this storey: each one gives a heart more
-const TEXT = { mason: ['Mason', 'Turn to his door. Strike as he lands.'], twins: ['Twins', 'Strike twice: on the beat, then straight after.'], owl: ['Iron owl', 'Do not strike. Turn away before it lands.'], bell: ['Bellringer', 'Press and hold. Let go when the ring closes.'], skip: ['Skipper', 'Sidesteps one door over on the last beat. Arrow and curl show which way.'], ring: ['Ring wall', 'Turn to the doorway. No strike needed.'], fist: ['The master', 'He shows you the rhythm. Strike it back.'] }
+const TEXT = { mason: ['Mason', 'Turn to his door. Strike as he lands.'], twins: ['Twins', 'Strike twice: on the beat, then straight after.'], owl: ['Iron owl', 'Do not strike. Turn away before it lands.'], bell: ['Bellringer', 'Press and hold. Let go when the ring closes.'], skip: ['Skipper', 'Sidesteps one door over on the last beat. Arrow and curl show which way.'], ring: ['Ring wall', 'Turn to the doorway. Do not strike.'], fist: ['The master', 'He shows you the rhythm. Strike it back.'] }
 function card(b, p) {
   let k = null; if (p.kind === 'rise' && !climb.o.endless && b < p.b + p.bars * 4 - 4) { const e = p.b + p.bars * 4, fresh = Object.keys(climb.first).filter(t => climb.first[t] >= e && climb.first[t] < e + 64 && (t === 'fist' || NEW[climb.ti].includes(t))); k = fresh[0] || null }
   if (k === shown) return; shown = k; if (!k) return hideCard(); const h = TEXT[k][0], t = k === 'mason' && !coarse && !touched ? 'Face his door with the arrow keys or mouse. Press space or click as he lands.' : TEXT[k][1], m = k === 'fist' ? stage.pl.boss.boss_0 : stage.pl.foes[k + '_0']; cardEl.innerHTML = `<canvas width="200" height="200"></canvas><div><b>${h}</b><p>${t}</p></div>`
@@ -78,7 +78,7 @@ function events(t) {
     stage.event(o, t); if (attract) continue
     if (o.k === 'hit') { A.fx('chop', o.q === 'perfect' ? .85 : .65, o.part === 2 ? 1.25 : 1); if (o.q === 'perfect') A.fx('perfect', .8); if (o.n.type === 'bell') A.fx('ring', .8); A.leadOn(true); vibe(o.q === 'perfect' ? 14 : 8) }
     if (o.k === 'grab') { A.fx('ring', .5, 1.5); A.leadOn(true); vibe(8) } if (o.k === 'swing') A.fx('swish'); if (o.k === 'turn') A.fx('step', .5); if (o.k === 'dodge') A.fx('swish', .8, .6); if (o.k === 'pass') A.fx('slam', .5)
-    if (o.k === 'hurt') { A.fx('hurt'); A.leadOn(false); vibe([40, 30, 40]) } if (o.k === 'slip') { A.leadOn(false); if (o.n) A.fx('hurt', .3, 1.4) }
+    if (o.k === 'hurt') { A.fx('hurt'); A.leadOn(false); vibe([40, 30, 40]) } if (o.k === 'slip') { A.leadOn(false); if (o.n || o.streak > 3) A.fx('hurt', .3, 1.4) }
     if (o.k === 'dead') { player.stop(); A.fx('fall'); deadAt = performance.now(); mode = 'dead'; hideCard(); climb.o.endless ? setTimeout(() => mode === 'dead' && result(), 1100) : fell() }
   }
   run.out.length = 0

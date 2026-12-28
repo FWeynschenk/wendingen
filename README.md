@@ -25,7 +25,7 @@ To run it yourself: `npm start`, then open http://localhost:3014. No build step.
 - **Keyboard:** arrows or WASD to turn (two together for a diagonal), space to strike, Esc to pause.
 - **Mouse:** point to turn, click to strike.
 
-Difficulty is one slope over all eight towers (`slope` in `src/songs.js`): more enemies, less time to turn, a faster beat and narrower timing, each tower starting a little below the end of the last. The one real jump is where the style first changes. Every fall on a storey gives an extra heart, up to three. Hard mode skips the slope.
+Difficulty is one slope over all eight towers (`slope` in `src/songs.js`): more enemies, less time to turn, a faster beat and narrower timing, each tower starting a little below the end of the last. The one real jump is where the style first changes. Every fall on a storey gives an extra heart, up to three. Hard mode skips the slope. Any miss ends the streak, also a strike that hits nothing.
 
 ## How it works
 

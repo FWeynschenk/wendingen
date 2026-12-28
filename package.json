@@ -7,6 +7,6 @@
   "license": "MIT",
   "scripts": {
     "start": "npx serve . --listen 3014",
-    "test": "node tools/check.mjs && node tools/bot.mjs && node tools/tune.mjs"
+    "test": "node tools/check.mjs && node tools/bot.mjs && node tools/streak.mjs && node tools/tune.mjs"
   }
 }

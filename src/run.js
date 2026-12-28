@@ -24,7 +24,7 @@ export class Run {
     for (const n of this.live(t, this.L)) { if (n.s > 1 || n.type === 'ring') continue; const nt = n.type === 'twins' && n.s === 1 ? n.t2 : n.t, d = t - nt; if (Math.abs(d) > (n.type === 'owl' && this.kind ? .1 : this.L) || (n.type === 'bell' && n.s === 1)) continue; if (n.type !== 'owl') near = d || 1e-4; if (n.lane !== this.face && !(this.was === n.lane && t - this.faceT < (this.kind ? .12 : .05))) { if (this.kind && n.type !== 'owl' && !(n.type === 'skip' && this.face === n.from) && [1, 7].includes((n.lane - this.face + 8) % 8)) side = side || n; continue } if (Math.abs(d) < Math.abs(e)) best = n, e = d }
     // one door off still counts
     if ((!best || best.type === 'owl') && side) { best = side; e = t - (best.type === 'twins' && best.s === 1 ? best.t2 : best.t); this.turn(best.lane, t) }
-    if (!best) { this.say('swing'); if (!near) { this.n.whiff++; if (this.kind) return; if (this.combo > 11) this.say('slip', null, { why: 'air' }); this.combo = Math.floor(this.combo / 2) } return }
+    if (!best) { this.say('swing'); if (!near) this.n.whiff++; if (this.combo) this.say('slip', null, { why: 'air', streak: this.combo }); this.combo = 0; return } // no heart lost, but any miss ends the streak
     if (best.type === 'owl') { best.s = 3; this.say('swing'); return this.lose(best, 'owl') }
     this.err.push(e); const k = this.win(best, e)
     if (best.type === 'twins') { best.s++; this.say('hit', best, { q: k, e, part: best.s }) }

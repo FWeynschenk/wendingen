@@ -47,7 +47,7 @@ export class Stage {
     }
     if (o.k === 'dodge' || o.k === 'pass') { this.pop('good', now); if (o.k === 'pass') this.shake = .5 }
     if (o.k === 'hurt') { this.hurtT = now; this.pose = 'hurt'; this.poseT = now; this.shake = 1.5; this.pop('miss', now) }
-    if (o.k === 'slip' && n) this.pop('miss', now)
+    if (o.k === 'slip' && (n || o.streak > 3)) this.pop('miss', now)
     if (o.k === 'dead') this.fell = now
   }
   pop(k, t) { this.pops = [{ k, t }] }
