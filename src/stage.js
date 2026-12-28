@@ -7,13 +7,13 @@ const reach = left => HIT + (DOOR - HIT) * cl(left / 4) // where an enemy stands
 
 // Words, figures and signs, drawn once on one sheet
 export function sheet(pl) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 768; const x = c.getContext('2d'), at = {}; x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); let X = 16, Y = 6, H = 0
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d'), at = {}; x.fillStyle = '#fff'; x.fillRect(0, 0, 8, 8); let X = 16, Y = 6, H = 0
   // the signs wear the colours of this tower's own figures
   const hue = k => { const m = pl.foes[k + '_0'], q = document.createElement('canvas'); q.width = 24; q.height = 24; const y = q.getContext('2d', { willReadFrequently: true }); y.drawImage(pl.img.foes, m[0], m[1] + m[3] * .45, m[2], m[3] * .5, 0, 0, 24, 24); const d = y.getImageData(0, 0, 24, 24).data, n = {}; let top = 0, best = TYPES[k]; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200 || d[i] + d[i + 1] + d[i + 2] < 150) continue; const h = [d[i], d[i + 1], d[i + 2]].map(v => v >> 5).join(), e = n[h] ||= [0, 0, 0, 0]; e[0]++; for (let j = 0; j < 3; j++) e[j + 1] += d[i + j]; if (e[0] > top) { top = e[0]; best = '#' + e.slice(1).map(v => Math.round(v / e[0]).toString(16).padStart(2, '0')).join('') } } return best }
   const TY = { ...TYPES }; for (const k of ['mason', 'twins', 'bell', 'skip']) TY[k] = hue(k); pl.ty = TY
   const word = (k, s, px, col, bg) => { x.font = `${px}px "Wendingen Block"`; const w = Math.ceil(x.measureText(s).width) + 16, h = Math.ceil(px * .72) + 18; if (X + w > 1020) { X = 6; Y += H + 4; H = 0 } if (bg) { x.fillStyle = bg; x.fillRect(X, Y, w, h) } if (!bg) { x.lineJoin = 'miter'; x.miterLimit = 3; x.lineWidth = 11; x.strokeStyle = pl.black; x.strokeText(s, X + 8, Y + h - 9) } x.fillStyle = col; x.fillText(s, X + 8, Y + h - 9); at[k] = [X, Y, w, h]; X += w + 4; H = Math.max(H, h) }
   for (const d of '0123456789×') word(d, d, 58, pl.paper)
-  for (const [k, s, col, bg] of [['perfect', 'PERFECT', pl.black, pl.lane], ['good', 'GOOD', pl.black, pl.paper], ['ok', 'EARLY', pl.paper, pl.black], ['late', 'LATE', pl.paper, pl.black], ['miss', 'MISS', pl.paper, '#b3200f'], ['away', 'TURN AWAY!', pl.paper, '#b3200f'], ['hold', 'HOLD', pl.black, pl.paper], ['now', 'LET GO', pl.black, pl.lane], ['go', 'GO', pl.black, pl.lane], ['turn', 'TURN', pl.black, pl.paper], ['strike', 'STRIKE', pl.black, pl.paper], ['listen', 'LISTEN', pl.black, pl.paper], ['answer', 'ANSWER', pl.black, pl.lane]]) word(k, s, 44, col, bg)
+  for (const [k, s, col, bg] of [['perfect', 'PERFECT', pl.black, pl.lane], ['good', 'GOOD', pl.black, pl.paper], ['ok', 'EARLY', pl.paper, pl.black], ['late', 'LATE', pl.paper, pl.black], ['miss', 'MISS', pl.paper, '#b3200f'], ['away', 'TURN AWAY!', pl.paper, '#b3200f'], ['hold', 'HOLD', pl.black, pl.paper], ['now', 'LET GO', pl.black, pl.lane], ['go', 'GO', pl.black, pl.lane], ['turn', 'DRAG TO TURN', pl.black, pl.paper], ['kturn', 'ARROWS OR MOUSE: TURN', pl.black, pl.paper], ['kstrike', 'SPACE OR CLICK: STRIKE', pl.black, pl.paper], ['strike', 'STRIKE', pl.black, pl.paper], ['listen', 'LISTEN', pl.black, pl.paper], ['answer', 'ANSWER', pl.black, pl.lane]]) word(k, s, 44, col, bg)
   const sign = (k, f) => { if (X + 68 > 1020) { X = 6; Y += H + 4; H = 0 } x.save(); x.translate(X + 32, Y + 32); x.lineJoin = 'miter'; x.lineWidth = 5; x.strokeStyle = pl.paper; f(); x.restore(); at[k] = [X, Y, 64, 64]; X += 68; H = Math.max(H, 64) }
   const P = (pts, col) => { x.beginPath(); pts.forEach(p => x.lineTo(...p)); x.closePath(); x.stroke(); x.fillStyle = col; x.fill() }
   sign('mason', () => { P([[-22, -14], [22, -14], [22, 24], [-22, 24]], TY.mason); P([[-13, -29], [13, -29], [13, -14], [-13, -14]], TY.mason) }); sign('fist', () => { x.strokeStyle = pl.black; P([[-20, -14], [20, -14], [20, 24], [-20, 24]], pl.paper); x.fillStyle = pl.black; for (const i of [-11, -2, 7]) x.fillRect(i, 2, 4, 20); P([[-9, -28], [9, -28], [9, -14], [-9, -14]], TYPES.fist) })
@@ -47,6 +47,7 @@ export class Stage {
     }
     if (o.k === 'dodge' || o.k === 'pass') { this.pop('good', now); if (o.k === 'pass') this.shake = .5 }
     if (o.k === 'hurt') { this.hurtT = now; this.pose = 'hurt'; this.poseT = now; this.shake = 1.5; this.pop('miss', now) }
+    if (o.k === 'slip' && n) this.pop('miss', now)
     if (o.k === 'dead') this.fell = now
   }
   pop(k, t) { this.pops = [{ k, t }] }
@@ -133,11 +134,13 @@ export class Stage {
     const hint = r.held ? (r.held.t2 - t < len * .3 ? 'now' : 'hold') : near.some(q => q.type === 'owl' && q.lane === r.face && q.t - t < len * 1.6) ? 'away' : null; if (hint) g.icon(ic[hint], 0, 168, .6)
     // the dial: the tower from above, in the left thumb
     if (D) {
-      const { x, y, R } = D, pt = (a, q) => [x + Math.sin(a) * q, y - Math.cos(a) * q], O = q => [...Array(8)].map((_, i) => pt((i + .5) * Math.PI / 4 + S.turn, q)); g.poly2(O(R + 4), rgba(this.pl.paper, .9)); g.poly2(O(R), rgba(this.pl.black, .94))
-      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + S.turn, o = !S.rising && (S.all || i % 2 === 0); if (o || i === r.face) g.poly2([pt(a, R * .24), pt(a - AP * .9, R * .985), pt(a + AP * .9, R * .985)], i === r.face ? rgba(this.pl.lane, 1) : rgba(this.pl.paper, .13)) }
+      const { x, y, R } = D, pt = (a, q) => [x + Math.sin(a) * q, y - Math.cos(a) * q], O = q => [...Array(8)].map((_, i) => pt((i + .5) * Math.PI / 4 + S.turn, q)); if (D.knob) g.poly2(O(R), rgba(this.pl.black, .5)); else { g.poly2(O(R + 4), rgba(this.pl.paper, .9)); g.poly2(O(R), rgba(this.pl.black, .94)) }
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + S.turn, o = !S.rising && (S.all || i % 2 === 0); if (o || i === r.face) g.poly2([pt(a, R * .24), pt(a - AP * .9, R * .985), pt(a + AP * .9, R * .985)], i === r.face ? rgba(this.pl.lane, D.knob ? .8 : 1) : rgba(this.pl.paper, .13)) }
       g.poly2(O(R * .24), C.paper); for (const n of near) { const l = (n.t - t) / len; if (l > 4) continue; const ln = n.type === 'skip' && l > 1 ? n.from : n.lane, a = ln * Math.PI / 4 + S.turn, q = R * (.36 + .56 * cl(l / 4)), key = n.type === 'skip' ? (n.dir > 0 ? 'skip' : 'piks') : n.type === 'twins' && n.s ? 'twin' : n.type; if (n.type === 'ring') { g.icon(ic.door, ...pt(a, q), R / 190); continue } g.icon(ic[key], ...pt(a, q), R / 175 * (l < 1 ? 1.15 : 1), 0xffffffff, n.type === 'skip' ? a : 0) }
     }
-    if (S.teach && D) { g.icon(ic.turn, D.x, D.y - D.R - 24, .5); g.icon(ic.strike, S.button.x, S.button.y - S.button.R - 24, .5) }
+    if (S.teach && S.keys) { g.icon(ic.kturn, -W + pad + ic.kturn[2] * .17, 178, .34); g.icon(ic.kstrike, W - pad - ic.kstrike[2] * .17, 178, .34) }
+    if (D?.knob) { const [kx, ky] = D.knob, e = 1.2, o = q => [...Array(8)].map((_, i) => { const a = (i + .5) * Math.PI / 4; return [D.x + kx * e + Math.sin(a) * q, D.y + ky * e + Math.cos(a) * q] }); g.poly2(o(21), C.ink); g.poly2(o(17), rgba('#d8461f')) }
+    if (S.teach && D) { g.icon(ic.turn, D.x, D.y - D.R - 22, .36); g.icon(ic.strike, S.button.x, S.button.y - S.button.R - 24, .5) }
     const B = S.button; if (B) { const p = this.press *= .82, k = 1 - p * .12, O = [...Array(8)].map((_, i) => { const a = (i + .5) * Math.PI / 4; return [Math.sin(a), Math.cos(a)] }), o = q => O.map(([a, c]) => [B.x + a * q * k, B.y + c * q * k]); g.poly2(o(B.R + 4), rgba(this.pl.black, .9)); g.poly2(o(B.R), r.held ? C.lane : rgba('#d8461f')); const q = B.R * k; g.poly2([[-.42, -.42], [.42, -.42], [.42, -.02], [-.42, -.02]].map(([a, c]) => [B.x + a * q, B.y + c * q]), C.paper); g.poly2([[-.09, .02], [.09, .02], [.09, .6], [-.09, .6]].map(([a, c]) => [B.x + a * q, B.y + c * q]), C.paper) }
   }
 }

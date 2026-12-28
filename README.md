@@ -18,9 +18,11 @@ It is made for https://flwe.nl/wendingen/. Every push to `main` publishes it (`.
 
 To run it yourself: `npm start`, then open http://localhost:3014. No build step.
 
-- **Phone:** left thumb on the dial turns, right thumb strikes. The page lies on its side by itself when rotation is locked.
+- **Phone:** drag with the left thumb to turn, tap with the right to strike. The dial comes to wherever your thumb lands. The page lies on its side by itself when rotation is locked.
 - **Keyboard:** arrows or WASD to turn (two together for a diagonal), space to strike, Esc to pause.
 - **Mouse:** point to turn, click to strike.
+
+Difficulty is one slope over all five towers (`slope` in `src/songs.js`): more enemies, less time to turn, a faster beat and narrower timing, each tower starting a little below the end of the last. Every fall on a storey gives an extra heart, up to three. Hard mode skips the slope.
 
 ## How it works
 
