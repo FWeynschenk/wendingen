@@ -1,7 +1,7 @@
 // The rules, without a screen. Times are in seconds of song.
 const TIGHT = [.05, .095, .145], ROOMY = [.07, .13, .19]
 // How much the rules forgive. Hard mode is strict; otherwise the windows narrow slowly from tower to tower.
-export const rules = (ti = 0, { hard, endless } = {}) => hard ? { win: TIGHT, hp: 5, heal: 24, mercy: 0 } : { win: ROOMY.map((v, i) => v + (TIGHT[i] - v) * (endless ? .3 : ti * .16)), hp: 6, heal: 10, mercy: 1.4 }
+export const rules = (ti = 0, { hard, endless } = {}) => hard ? { win: TIGHT, hp: 5, heal: 24, mercy: 0 } : { win: ROOMY.map((v, i) => v + (TIGHT[i] - v) * (endless ? .3 : ti * .09)), hp: 6, heal: 10, mercy: 1.4 }
 export class Run {
   constructor({ notes, tempo, from = 0, rule = rules(0, { hard: true }), hp = rule.hp }) {
     this.rule = rule; [this.P, this.G, this.L] = rule.win; this.kind = !!rule.mercy; this.safe = -9; this.now = 0

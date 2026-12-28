@@ -1,6 +1,6 @@
 // Renders the first minute and the fight of every tune and measures it: level, clipping, balance, beat
 const { serve, open } = require('./shots.cjs')
-;(async () => { const srv = await serve(), b = await open(); await Promise.all([0, 1, 2, 3, 4].map(async ti => { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.route('**/src/main.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); await p.goto(`http://localhost:${srv.address().port}/`)
+;(async () => { const srv = await serve(), b = await open(); await Promise.all((process.argv[2] || '0,1,2,3').split(',').map(Number).map(async ti => { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message)); await p.route('**/src/main.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); await p.goto(`http://localhost:${srv.address().port}/`)
   console.log(await p.evaluate(async ti => {
     const S = await import('/src/songs.js'), C = await import('/src/chart.js'), tw = S.TOWERS[ti], parts = S.plan(tw), c = C.chart(tw, ti, parts), { events, tempo } = S.compose(tw, parts, c.notes), res = [tw.key]
     for (const [name, from] of [['start', 0], ['fight', parts.at(-3).b]]) {

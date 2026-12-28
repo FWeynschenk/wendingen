@@ -11,7 +11,7 @@ if (require.main === module) (async () => {
     await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction('window.wendingen')
     for (const { n, t, beat, f } of L) {
       // step the rules by hand up to the wanted beat, then draw one still
-      await p.evaluate(async ([t, beat, f, clean]) => { const w = wendingen; w.mode = 'load'; const pl = await w.loadPlates(['amsterdam', 'cubism', 'manueline', 'glass', 'secession'][t]); await new Promise(r => setTimeout(r, 60)); if (w.s.stage.pl !== pl) w.s.stage.use(pl); document.querySelector('#screen').innerHTML = ''
+      await p.evaluate(async ([t, beat, f, clean]) => { const w = wendingen; w.mode = 'load'; const pl = await w.loadPlates(['amsterdam', 'amsterdam', 'amsterdam', 'amsterdam', 'cubism', 'manueline', 'glass', 'secession'][t]); await new Promise(r => setTimeout(r, 60)); if (w.s.stage.pl !== pl) w.s.stage.use(pl); document.querySelector('#screen').innerHTML = ''
         w.still(t, { endless: f.includes('e'), hard: f.includes('h'), seed: 3 }, beat, clean) }, [t, beat, f, !!process.env.CLEAN]); await p.screenshot({ path: path.join(out, n + '.png') })
     } await c.close() })); await b.close(); srv.close()
 })()

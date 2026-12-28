@@ -9,10 +9,14 @@ const LESSONS = [
   [{ mason: 1 }, { mason: 2, twins: 2 }, { mason: 3, twins: 2, owl: 1.6 }],
   [{ mason: 3, twins: 1, bell: 2.4 }, { mason: 3, bell: 1.5, owl: 1.6 }, { mason: 3, twins: 2, bell: 1.4, owl: 1.6 }],
   [{ mason: 2, skip: 2.6 }, { mason: 2, skip: 2, twins: 1.4, owl: 1 }, { mason: 2, skip: 2.2, bell: 1.1, owl: 1.5, twins: 1 }],
+  [{ mason: 2, twins: 1.6, skip: 1.2 }, { mason: 2, twins: 1.4, skip: 1.4, owl: 1.4 }, { mason: 2, twins: 1.6, skip: 1.6, bell: 1.2, owl: 1.4 }],
+  // everyone is known by now; the speed is the news
+  [{ mason: 3, twins: 1.6 }, { mason: 3, twins: 1.4, skip: 1.4, owl: 1 }, { mason: 2.4, twins: 1.4, skip: 1.4, bell: 1.2, owl: 1.4 }],
   [{ mason: 3, ring: 1.6 }, { mason: 2, ring: 1.4, skip: 1.6, twins: 1.4 }, { mason: 2, ring: 1.5, skip: 1.4, bell: 1, owl: 1.5, twins: 1 }],
+  [{ mason: 2, twins: 1.4, skip: 1.4 }, { mason: 2, twins: 1.4, skip: 1.6, ring: 1.2, owl: 1 }, { mason: 2, twins: 1.4, skip: 1.6, ring: 1.4, bell: 1, owl: 1.4 }],
   [{ mason: 2, twins: 1.6, skip: 1.2, owl: 1 }, { mason: 2, twins: 1.4, skip: 1.4, bell: 1, owl: 1, ring: 1 }, { mason: 2, twins: 1.8, skip: 1.8, bell: 1, owl: 1.6, ring: 1.3 }]
 ]
-export const NEW = [['mason', 'twins', 'owl'], ['bell'], ['skip'], ['ring'], []]
+export const NEW = [['mason', 'twins', 'owl'], ['bell'], ['skip'], [], [], ['ring'], [], []]
 
 export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {}) {
   seed ??= hard || endless ? 1 : tw.seed // chosen so that every storey asks a little more than the last
@@ -27,7 +31,7 @@ export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {
     const th = k => (p.bars === 8 ? (s % 2 ? tw.b : tw.a) : s === 1 ? (k < 8 ? tw.a : tw.b) : s === 2 ? (k < 8 ? tw.b : tw.a) : tw.a)
     if (p.kind === 'boss') { boss(p, s); continue }
     const lesson = endless ? mixFor(s) : LESSONS[ti][s], fresh = endless ? [] : NEW[ti].filter((_, i) => ti ? s === 0 : i === s)
-    const level = endless ? Math.min(1, .3 + s * .06) : Math.min(1, .16 + ti * .12 + s * .17 + (hard ? .25 : 0))
+    const level = endless ? Math.min(1, .3 + s * .06) : Math.min(1, .16 + ti * .07 + s * .17 + (hard ? .25 : 0))
     // a two-bar figure is danced, danced again mirrored, then answered by a new one
     let prev = -9, prevType = '', figure = null; const at = k => slope(ti, s, k / p.bars, endless)
     for (let k = 0; k < p.bars; k += 2) {
@@ -77,7 +81,7 @@ export function chart(tw, ti, parts, { seed, hard = false, endless = false } = {
   }
   // The master strikes a rhythm in one bar, his fists fall in the next
   function boss(p, s) {
-    const lv = endless ? Math.min(3, s >> 2) : Math.min(4, ti + (hard ? 1 : 0))
+    const lv = endless ? Math.min(3, s >> 2) : Math.min(4, (ti >> 1) + (hard ? 1 : 0))
     const R1 = [[0, 1, 2], [0, 2, 3], [0, 1, 3], [0, 1, 2, 3]], R2 = [[0, 1.5, 3], [0, 1, 1.5, 3], [0, .5, 2, 3], [0, 1, 2, 2.5, 3]]
     const EASY = [[[0, 2]], [[0, 2], [0, 2, 3]], [[0, 2, 3], [0, 1, 2], [0, 2]], [[0, 1, 2], [0, 2, 3], [0, 1, 3], [0, 1, 2, 3]], [[0, 1, 2, 3], [0, 1, 3], [0, 1.5, 3], [0, 1, 1.5, 3]]]
     for (let k = 0; k + 1 < p.bars; k += 2) {
