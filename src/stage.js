@@ -88,7 +88,7 @@ export class Stage {
       const k = Math.ceil(left - 1e-4), fr = left - (k - 1), hop = 1 - cl(fr / .42); let pos = left > 0 ? k - ease(hop) : Math.max(-.45, left * 1.4), y = left > 0 && hop > 0 && hop < 1 ? Math.sin(hop * Math.PI) * .42 : 0, lane = n.lane
       let key = n.type, r = reach(pos), lean = 0; if (pos < 0) r = HIT + pos * 1.6
       if (n.type === 'twins' && n.s === 1) { key = 'twin'; const l2 = (n.t2 - t) / beatLen; r = HIT + (l2 > 0 ? Math.sin(cl(l2 * 2) * Math.PI) * .5 : l2 * 2); y = Math.sin(cl(l2 * 2) * Math.PI) * .5 }
-      if (n.type === 'skip') { key = n.dir > 0 ? 'piks' : 'skip'; if (left > 1) { lane = n.from + n.dir * .2 * Math.sin(hop * Math.PI); lean = n.dir * (.1 + .1 * Math.sin(hop * Math.PI)) * Math.cos(n.from * Math.PI / 4); const at = reach(k), now = left < 2.05; L.push([this.at(n.from, at)[2] + .01, () => this.arrow(n, at, now, kick)]) } else { const q = ease(cl((1 - left) / .45)); lane = n.from + n.dir * q; y = Math.sin(q * Math.PI) * 1.1; r = reach(1) + (reach(Math.max(0, pos)) - reach(1)) * (left < .45 ? 1 : 0) + (pos < 0 ? pos * 1.6 : 0) } }
+      if (n.type === 'skip') { key = n.dir > 0 ? 'piks' : 'skip'; if (left > 1) { lane = n.from + n.dir * .2 * Math.sin(hop * Math.PI); lean = n.dir * (.1 + .1 * Math.sin(hop * Math.PI)) * Math.cos(n.from * Math.PI / 4); } else { const q = ease(cl((1 - left) / .45)); lane = n.from + n.dir * q; y = Math.sin(q * Math.PI) * 1.1; r = reach(1) + (reach(Math.max(0, pos)) - reach(1)) * (left < .45 ? 1 : 0) + (pos < 0 ? pos * 1.6 : 0) } }
       if (n.type === 'owl') { y = .55 + Math.sin(b * Math.PI * 2) * .1; if (left < .1) r = HIT - (1 - cl(left * 10 + 0, 0, 1)) * .3 }
       if (n.type === 'bell' && n.s === 1) { r = HIT; y = 0; this.count(n, t, beatLen) } else if (n.type !== 'owl') this.mark(n, left, t)
       const [x, , z] = this.at(lane, r), m = pl.foes[`${key}_${this.flat(key, lane)}`], sq = left > 0 && fr > .8 ? 1 - (fr - .8) * .6 : 1, warn = left < .9 && left > .45 ? .22 * (1 - Math.abs(left - .67) / .23) : 0
@@ -105,11 +105,6 @@ export class Stage {
   }
   // a bracket that closes on the strike line exactly on the beat
   mark(n, left, t) { if (left > 2 || left < -.3) return; const g = this.g, a = n.lane * Math.PI / 4 + this.turn, s = Math.sin(a), c = -Math.cos(a), px = Math.cos(a), pz = Math.sin(a), k = cl(left / 2), w = .78 + k * .5, col = left < .3 ? this.col.lane : rgba(this.pl.paper, 1 - k * .6), F = (r, x) => [s * r + px * x, .03, c * r + pz * x]; for (const e of [-1, 1]) { g.solid(F(HIT - .5 - k * .4, e * w), F(HIT - .5 - k * .4, e * (w + .1)), F(HIT + .5 + k * .4, e * (w + .1)), F(HIT + .5 + k * .4, e * w), col) } }
-// which door the skipper steps to: a small arrow all the way in, the whole step just before he takes it
-  arrow(n, r, now, kick) {
-    const g = this.g, C = this.col, a0 = n.from * Math.PI / 4 + this.turn, a1 = a0 + n.dir * Math.PI / 4, P = (f, q, y = .03) => { const a = a0 + (a1 - a0) * f; return [Math.sin(a) * q, y, -Math.cos(a) * q] }, end = now ? 1 : .2 + Math.min(.55, 2 / r), neck = end - (now ? .34 : .95 / r), w = now ? .13 + kick * .05 : .1, h = now ? .44 + kick * .1 : .34
-    for (const [e, col] of [[.17, C.ink], [.1, C.paper], [0, rgba(this.pl.ty.skip)]]) { const m = (neck + .12) / 2; g.solid(P(.12, r - w - e), P(.12, r + w + e), P(m, r + w + e), P(m, r - w - e), col); g.solid(P(m, r - w - e), P(m, r + w + e), P(neck, r + w + e), P(neck, r - w - e), col); g.tri(P(neck - e / r, r - h - e), P(neck - e / r, r + h + e), P(end + e / r, r), col) }
-  }
   count(n, t, len) { const g = this.g, k = cl((n.t2 - t) / (n.t2 - n.t)), [x, , z] = this.at(n.lane, HIT), s = 24, hot = (n.t2 - t) < len * .3; for (let i = 0; i < s * k; i++) { const a = i / s * TAU - Math.PI / 2, a1 = (i + .8) / s * TAU - Math.PI / 2, R = 1.05, q = .82; g.solid([x + Math.cos(a) * q, .03, z + Math.sin(a) * q], [x + Math.cos(a) * R, .03, z + Math.sin(a) * R], [x + Math.cos(a1) * R, .03, z + Math.sin(a1) * R], [x + Math.cos(a1) * q, .03, z + Math.sin(a1) * q], hot ? this.col.lane : this.col.paper) } }
   // a wall of brick closing in, with one doorway
   ring(n, left, L, t) {
