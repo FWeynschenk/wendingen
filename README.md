@@ -14,7 +14,9 @@ A rhythm game for a phone held sideways. You stand on a platform inside a turnin
 
 ## Play
 
-`npm start`, then open http://localhost:3014. No build step.
+It is made for https://flwe.nl/wendingen/. Every push to `main` publishes it (`.github/workflows/publish.yml`), without `tools/`, `README.md` and `package.json`.
+
+To run it yourself: `npm start`, then open http://localhost:3014. No build step.
 
 - **Phone:** left thumb on the dial turns, right thumb strikes. The page lies on its side by itself when rotation is locked.
 - **Keyboard:** arrows or WASD to turn (two together for a diagonal), space to strike, Esc to pause.

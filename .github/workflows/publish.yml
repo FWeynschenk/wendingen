@@ -1,0 +1,14 @@
+name: Publish to flwe.nl
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    uses: FWeynschenk/Fweynschenk.github.io/.github/workflows/publish.yml@main

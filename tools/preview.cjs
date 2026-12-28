@@ -1,0 +1,4 @@
+// Makes preview.jpg: the title beside a moment of play
+const { serve, open } = require('./shots.cjs'), path = require('path')
+;(async () => { const s = await serve(), b = await open(), p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(`http://localhost:${s.address().port}/`); await p.waitForSelector('[data-a=play]'); await p.waitForFunction('wendingen.s.stage.pl')
+  await p.evaluate(beat => { const w = wendingen; document.querySelector('.menu').remove(); w.still(0, {}, +beat, true); document.querySelector('#card').hidden = true; w.s.gfx.shift = .36; const { stage, S } = w.s; S.hud = false; stage.flash = 0; stage.draw(S, 0) }, process.env.BEAT || 104.15); await p.screenshot({ path: process.env.OUT || path.join(__dirname, '../preview.jpg'), type: 'jpeg', quality: 86 }); await b.close(); s.close() })()
